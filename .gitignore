@@ -54,3 +54,8 @@ compile_commands.json
 *creator.user*
 
 *_qmlcache.qrc
+
+.vscode/
+.DS_Store
+*.dmg
+*.zip
