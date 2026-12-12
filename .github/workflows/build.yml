@@ -1,0 +1,58 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.8.*'
+          cache: true
+
+      - name: Konfiguracja
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release
+
+      - name: Kompilacja
+        run: cmake --build build --config Release
+
+      - name: Pakowanie (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          macdeployqt build/KalkulatorZespolony.app -dmg
+          mv build/KalkulatorZespolony.dmg KalkulatorZespolony-macOS.dmg
+
+      - name: Pakowanie (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          mkdir dist
+          Copy-Item build/Release/KalkulatorZespolony.exe dist/
+          windeployqt --release dist/KalkulatorZespolony.exe
+          Compress-Archive dist/* KalkulatorZespolony-Windows.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: KalkulatorZespolony-${{ runner.os }}
+          path: KalkulatorZespolony-*.*
+
+      - name: Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: KalkulatorZespolony-*.*
