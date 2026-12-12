@@ -34,8 +34,13 @@ jobs:
       - name: Pakowanie (macOS)
         if: runner.os == 'macOS'
         run: |
-          macdeployqt build/KalkulatorZespolony.app -dmg
-          mv build/KalkulatorZespolony.dmg KalkulatorZespolony-macOS.dmg
+          macdeployqt build/KalkulatorZespolony.app
+          codesign --force --deep --sign - build/KalkulatorZespolony.app
+          codesign --verify --deep --strict build/KalkulatorZespolony.app
+          mkdir dmg
+          ditto build/KalkulatorZespolony.app dmg/KalkulatorZespolony.app
+          ln -s /Applications dmg/Applications
+          hdiutil create -volname KalkulatorZespolony -srcfolder dmg -ov -format UDZO KalkulatorZespolony-macOS.dmg
 
       - name: Pakowanie (Windows)
         if: runner.os == 'Windows'
