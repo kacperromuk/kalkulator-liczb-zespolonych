@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>MainWindow</class>
+ <widget class="QWidget" name="MainWindow">
+  <property name="windowTitle">
+   <string>Kalkulator liczb zespolonych</string>
+  </property>
+  <layout class="QVBoxLayout" name="layoutMain"/>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>
