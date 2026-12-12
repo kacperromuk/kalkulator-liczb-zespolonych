@@ -5,6 +5,10 @@ project(KalkulatorZespolony VERSION 1.0.0 LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
+if(MSVC)
+    add_compile_options(/utf-8)
+endif()
+
 find_package(Qt6 REQUIRED COMPONENTS Widgets)
 qt_standard_project_setup()
 
@@ -23,3 +27,10 @@ qt_add_executable(KalkulatorZespolony WIN32 MACOSX_BUNDLE
 )
 target_include_directories(KalkulatorZespolony PRIVATE src/ui)
 target_link_libraries(KalkulatorZespolony PRIVATE complex_core Qt6::Widgets)
+
+if(EXISTS ${CMAKE_SOURCE_DIR}/tests/test_complex_math.cpp)
+    enable_testing()
+    add_executable(test_complex_math tests/test_complex_math.cpp)
+    target_link_libraries(test_complex_math PRIVATE complex_core)
+    add_test(NAME test_complex_math COMMAND test_complex_math)
+endif()
